@@ -1742,6 +1742,272 @@ new MutationObserver(()=>{if(G.on&&(S.w!==lw||S.h!==lh))size()}).observe(cw,{att
 })()
 </script>
 <script>
+(()=>{
+const cw=$('#cw'),mid=$('#mid')
+const CFG={
+m:{n:[2.4,2.3],ex:.37,ey:-.18,ew:.19,eh:.095,nt:-.52,nh:.13,nw:.07,
+up:[[-1,-.15],[-.55,.9],[.3,1.05],[1.08,.7]],low:[[-.45,-.92],[-.05,-1.04],[.35,-1],[.72,-.7]],side:[[1.08,.7],[1,.4],[.95,.15],[.84,-.1]],
+cr:[[-.65,1.3],[-.2,1.62],[.45,1.7],[.9,1.35]],ir:[.46,1],brow:[[.13,.02],[.3,.11],[.45,.14],[.66,.09]],bw:[3.6,3.2,1],lw:2.6,
+r:[[1,0,-.08,-.08,-.08],[.97,.27,.22,-.4,-.05],[.88,.54,.53,-.68,-.05],[.7,.73,.77,-.9,-.05],[.48,.82,.9,-1,-.05],[.25,.84,.95,-1.02,-.05],[.05,.83,.92,-.98,-.05],[-.13,.81,.86,-.89,-.05],[-.3,.78,.87,-.73,-.02],[-.5,.73,.88,-.48,.08],[-.72,.64,.87,-.18,.22],[-.9,.5,.85,.1,.4],[-1.02,.32,.83,.32,.52],[-1.09,.16,.8,.5,.63],[-1.12,0,.7,.7,.7]]},
+f:{n:[2.2,1.85],ex:.385,ey:-.22,ew:.215,eh:.165,nt:-.48,nh:.085,nw:.055,
+up:[[-.95,0],[-.6,1.02],[.45,1.18],[1,.38]],low:[[-.45,-.9],[-.1,-1.05],[.3,-1.03],[.62,-.83]],side:[[1,.38],[1,.15],[.96,-.05],[.88,-.22]],
+cr:[[-.5,1.12],[-.1,1.38],[.4,1.38],[.8,1.06]],ir:[.56,.99],brow:[[.17,.08],[.3,.16],[.46,.175],[.62,.11]],bw:[1.5,1.7,.6],lw:3.2,
+r:[[1,0,-.08,-.08,-.08],[.97,.26,.22,-.4,-.05],[.88,.52,.52,-.68,-.05],[.7,.72,.76,-.9,-.05],[.48,.81,.89,-1,-.05],[.25,.84,.93,-1.02,-.05],[.05,.83,.9,-.98,-.05],[-.12,.81,.85,-.89,-.05],[-.28,.77,.86,-.74,-.02],[-.45,.69,.87,-.52,.08],[-.62,.56,.85,-.22,.25],[-.76,.41,.82,.04,.4],[-.88,.25,.79,.3,.52],[-.96,.12,.75,.48,.62],[-1,0,.68,.68,.68]]}}
+const H={on:false,lock:false,g:'f',mode:'r',guide:true,yaw:.7,pitch:0,roll:0,x:0,y:0,size:36,op:80,w:0,h:0}
+const N=128,meshes={}
+const clamp01=v=>v<0?0:v>1?1:v
+const smooth=v=>{v=clamp01(v);return v*v*(3-2*v)}
+const cr=(a,b,c,d,t)=>.5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t*t+(3*b-a-3*c+d)*t*t*t)
+const bez=(p,t)=>{const u=1-t,a=u*u*u,b=3*u*u*t,c=3*u*t*t,d=t*t*t;return[a*p[0][0]+b*p[1][0]+c*p[2][0]+d*p[3][0],a*p[0][1]+b*p[1][1]+c*p[2][1]+d*p[3][1]]}
+const nose=(C,x,y)=>{
+const top=-.1,base=C.nt-.09
+if(y>=top||y<=base)return 0
+const k=y>C.nt?Math.pow((top-y)/(top-C.nt),1.6):1-smooth((C.nt-y)/.09)
+return C.nh*k*Math.exp(-((x/C.nw)**2))
+}
+const expo=(C,y)=>C.n[0]+(C.n[1]-C.n[0])*smooth(-y/.8)
+const build=g=>{
+const C=CFG[g],T=C.r,R=[]
+for(let i=0;i<T.length-1;i++){
+const a=T[Math.max(0,i-1)],b=T[i],c=T[i+1],d=T[Math.min(T.length-1,i+2)],n=Math.max(4,Math.ceil((b[0]-c[0])/.018))
+for(let j=0;j<n;j++)R.push(b.map((_,k)=>cr(a[k],b[k],c[k],d[k],j/n)))
+}
+R.push(T[T.length-1])
+for(const r of R)r[1]=Math.max(0,r[1])
+const M=R.length,P=new Float32Array(M*N*3),Nn=new Float32Array(M*N*3)
+R.forEach(([y,W,F,B,Z],i)=>{
+const ne=expo(C,y)
+for(let j=0;j<N;j++){
+const u=j/N*2*Math.PI-Math.PI,a=u-.4*Math.sin(u),s=Math.sin(a),c=Math.cos(a),n=c>0?ne:2,x=W*Math.sign(s)*Math.pow(Math.abs(s),2/n)
+let z=Z+(c>0?F-Z:Z-B)*Math.sign(c)*Math.pow(Math.abs(c),2/n)
+if(c>0)z+=nose(C,x,y)
+P.set([x,y,z],(i*N+j)*3)
+}
+})
+for(let i=0;i<M;i++)for(let j=0;j<N;j++){
+const at=(r,c)=>(Math.min(M-1,Math.max(0,r))*N+(c+N)%N)*3
+const r=Math.min(M-2,Math.max(1,i)),a=at(r,j+1),b=at(r,j-1),c=at(r-1,j),d=at(r+1,j)
+const ux=P[a]-P[b],uy=P[a+1]-P[b+1],uz=P[a+2]-P[b+2],vx=P[c]-P[d],vy=P[c+1]-P[d+1],vz=P[c+2]-P[d+2]
+const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,l=Math.hypot(nx,ny,nz)||1
+Nn.set([nx/l,ny/l,nz/l],(i*N+j)*3)
+}
+return{C,R,M,P,Nn}
+}
+const mesh=()=>meshes[H.g]||(meshes[H.g]=build(H.g))
+const ring=(m,y)=>{
+const R=m.R
+let a=0,b=R.length-1
+while(b-a>1){const k=a+b>>1;R[k][0]>y?a=k:b=k}
+const t=clamp01((R[a][0]-y)/(R[a][0]-R[b][0]||1))
+return R[a].map((v,k)=>v+(R[b][k]-v)*t)
+}
+const surf=(m,x,y)=>{
+const[,W,F,,Z]=ring(m,y),n=expo(m.C,y),q=clamp01(Math.abs(x)/(W||1e-6))
+return[x,y,Z+(F-Z)*Math.pow(1-Math.pow(q,n),1/n)+nose(m.C,x,y)]
+}
+const kv=document.createElement('canvas'),kc=kv.getContext('2d'),cat=document.createElement('div'),pn=document.createElement('div')
+kv.id='kh';cat.id='khc';pn.id='khp'
+const st=document.createElement('style')
+st.textContent='#kh{z-index:8;mix-blend-mode:multiply}#khp .ks{display:flex;flex-direction:column;gap:6px}#khc{position:absolute;inset:0;z-index:10;touch-action:none;cursor:grab}#khc:active{cursor:grabbing}#khp{position:absolute;z-index:6;left:50%;bottom:8px;transform:translateX(-50%);width:min(360px,calc(100% - 16px));max-height:calc(100% - 16px);overflow-y:auto;background:#fff;border-radius:14px;padding:6px;box-shadow:0 4px 16px #0003;display:flex;flex-direction:column;gap:5px;cursor:default}#khp.lk{width:auto}#khp.lk .op{display:none}#khp.lk .btn{min-width:96px}#khp .kr{display:flex;gap:4px}#khp .btn{flex:1;min-height:34px;padding:4px 8px;font-size:13px;white-space:nowrap}#khp .btn.on{background:#eef2ff;border-color:#4f46e5;color:#4f46e5}'
+document.head.appendChild(st)
+let q=1,zb,img,px,last=null,raf=0
+const req=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;draw()})}
+const ensure=()=>{
+if(H.w===S.w&&H.h===S.h)return
+H.w=S.w;H.h=S.h;H.x=S.w/2;H.y=S.h/2
+q=Math.min(2,1600/Math.max(S.w,S.h))
+kv.width=Math.round(S.w*q);kv.height=Math.round(S.h*q)
+zb=new Float32Array(kv.width*kv.height);img=kc.createImageData(kv.width,kv.height);px=img.data;last=null
+}
+const draw=()=>{
+if(!H.on)return
+ensure()
+const m=mesh(),{C,M,P,Nn}=m,W=kv.width,Ht=kv.height
+const sc=Math.min(S.w,S.h)*H.size/100*q,ox=H.x*q,oy=H.y*q
+const cy=Math.cos(H.yaw),sy=Math.sin(H.yaw),cp=Math.cos(H.pitch),sp=Math.sin(H.pitch),cr_=Math.cos(H.roll),sr=Math.sin(H.roll)
+const rot=(x,y,z)=>{const a=x*cy+z*sy,b=z*cy-x*sy,c=y*cp-b*sp,d=y*sp+b*cp;return[a*cr_-c*sr,a*sr+c*cr_,d]}
+const prj=(x,y,z)=>{const r=rot(x,y,z),k=8/(8-r[2]);return[ox+r[0]*sc*k,oy-r[1]*sc*k,r[2]]}
+const n=M*N,V3=new Float32Array(n*3),L=new Float32Array(n)
+let x0=W,y0=Ht,x1=0,y1=0
+for(let i=0;i<n;i++){
+const k=i*3,p=prj(P[k],P[k+1]+.06,P[k+2]),d=rot(Nn[k],Nn[k+1],Nn[k+2])
+V3.set(p,k);L[i]=-.42*d[0]+.5*d[1]+.76*d[2]
+x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1])
+}
+zb.fill(-1e9);px.fill(0)
+const tri=(a,b,c)=>{
+const i=a*3,j=b*3,k=c*3,ax=V3[i],ay=V3[i+1],bx=V3[j],by=V3[j+1],dx=V3[k],dy=V3[k+1],ar=(bx-ax)*(dy-ay)-(by-ay)*(dx-ax)
+if(Math.abs(ar)<1e-6)return 0
+const mx=Math.max(0,Math.floor(Math.min(ax,bx,dx))),Mx=Math.min(W-1,Math.ceil(Math.max(ax,bx,dx))),my=Math.max(0,Math.floor(Math.min(ay,by,dy))),My=Math.min(Ht-1,Math.ceil(Math.max(ay,by,dy)))
+for(let y=my;y<=My;y++)for(let x=mx;x<=Mx;x++){
+const u=((bx-x)*(dy-y)-(by-y)*(dx-x))/ar,v=((dx-x)*(ay-y)-(dy-y)*(ax-x))/ar,w=1-u-v
+if(u<-.001||v<-.001||w<-.001)continue
+const o=y*W+x,z=u*V3[i+2]+v*V3[j+2]+w*V3[k+2]
+if(z<=zb[o])continue
+zb[o]=z
+const t=smooth((u*L[a]+v*L[b]+w*L[c]-.2)/.4),p=o*4
+px[p]=205+39*t;px[p+1]=213+34*t;px[p+2]=228+22*t;px[p+3]=255
+}
+return ar>0?1:-1
+}
+const F=new Int8Array((M-1)*N*2)
+for(let i=0;i<M-1;i++)for(let j=0;j<N;j++){
+const a=i*N+j,b=i*N+(j+1)%N,c=a+N,d=b+N,f=(i*N+j)*2
+F[f]=tri(a,c,b);F[f+1]=tri(b,c,d)
+if(!F[f])F[f]=F[f+1]
+if(!F[f+1])F[f+1]=F[f]
+}
+kc.clearRect(0,0,W,Ht)
+kc.putImageData(img,0,0)
+const seen=(p,b)=>{
+for(let dy=-2;dy<=2;dy+=2)for(let dx=-2;dx<=2;dx+=2){
+const x=Math.round(p[0])+dx,y=Math.round(p[1])+dy
+if(x<0||y<0||x>=W||y>=Ht||zb[y*W+x]<p[2]+b)return true
+}
+return false
+}
+const u=Math.max(.7,sc*.0055)
+kc.lineCap=kc.lineJoin='round'
+kc.strokeStyle=kc.fillStyle='#1d4ed8'
+kc.beginPath()
+const edge=(a,b,s,t)=>{
+if(!s||!t||s===t)return
+const i=a*3,j=b*3,A=[V3[i],V3[i+1],V3[i+2]],B=[V3[j],V3[j+1],V3[j+2]]
+if(!seen([(A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2],.035))return
+kc.moveTo(A[0],A[1]);kc.lineTo(B[0],B[1])
+}
+for(let i=0;i<M-1;i++)for(let j=0;j<N;j++){
+const a=i*N+j,b=i*N+(j+1)%N,c=a+N,f=(i*N+j)*2,l=(i*N+(j+N-1)%N)*2
+edge(b,c,F[f],F[f+1])
+edge(a,c,F[f],F[l+1])
+if(i)edge(a,b,F[f],F[f-N*2+1])
+}
+kc.lineWidth=u*2;kc.stroke()
+const at=(x,y)=>{
+const s=surf(m,x,y),e=.01,a=surf(m,x+e,y),b=surf(m,x,y+e),ux=a[2]-s[2],vy=b[2]-s[2]
+const nz=rot(-ux/e,-vy/e,1),p=prj(s[0],s[1]+.06,s[2]+.006)
+p.ok=nz[2]/Math.hypot(...nz)>-.12&&seen(p,.045)
+return p
+}
+const line=(pts,wf)=>{
+for(let i=1;i<pts.length;i++){
+const a=pts[i-1],b=pts[i]
+if(!a.ok||!b.ok)continue
+kc.lineWidth=u*(typeof wf==='function'?wf((i-.5)/(pts.length-1)):wf)
+kc.beginPath();kc.moveTo(a[0],a[1]);kc.lineTo(b[0],b[1]);kc.stroke()
+}
+}
+const range=(k,f)=>Array.from({length:k+1},(_,i)=>f(i/k))
+const fill=pts=>{
+if(!pts.every(p=>p.ok))return
+kc.beginPath();pts.forEach((p,i)=>i?kc.lineTo(p[0],p[1]):kc.moveTo(p[0],p[1]));kc.fill()
+}
+if(H.guide){
+kc.strokeStyle='#e11d48'
+kc.setLineDash([u*5,u*5])
+const top=m.R[0][0],bot=m.R[M-1][0]
+line(range(90,t=>at(0,top-.02+(bot-top+.04)*t)),.9)
+line(range(90,t=>{const r=ring(m,C.ey);return at((t*2-1)*r[1]*.995,C.ey)}),.9)
+kc.setLineDash([])
+kc.strokeStyle='#1d4ed8'
+}
+for(const s of[1,-1]){
+const E=(a,b)=>at(s*(C.ex+a*C.ew),C.ey+b*C.eh)
+const curve=(c,k)=>range(k,t=>E(...bez(c,t)))
+const lid=range(40,t=>bez(C.up,t))
+const top=a=>{let i=1;while(i<lid.length-1&&lid[i][0]<a)i++;const p=lid[i-1],r=lid[i];return p[1]+(r[1]-p[1])*clamp01((a-p[0])/(r[0]-p[0]||1))}
+const oval=(cu,cv,ru,rv)=>range(48,t=>{const a=cu+ru*Math.cos(t*6.2832),b=cv+rv*Math.sin(t*6.2832);return E(a,Math.min(b,top(a)-.04))})
+line(oval(0,-.02,...C.ir),1.3)
+fill(oval(0,-.04,C.ir[0]*.45,C.ir[1]*.46))
+const hl=oval(-.22*s,.36,C.ir[0]*.3,.2)
+kc.fillStyle='#fff';fill(hl);kc.fillStyle='#1d4ed8';line(hl,.8)
+line(curve(C.up,32),t=>C.lw*(.45+Math.sin(Math.PI*Math.min(1,t*.72+.08))*.9))
+line(curve(C.side,12),t=>1.8-t)
+line(curve(C.low,20),t=>.5+Math.sin(Math.PI*t))
+line(curve(C.cr,20),t=>.4+.6*Math.sin(Math.PI*t))
+const[w0,w1,w2]=C.bw
+line(range(28,t=>{const b=bez(C.brow,t);return at(s*b[0],b[1])}),t=>t<.5?w0+(w1-w0)*t*2:w1+(w2-w1)*(t*2-1))
+}
+const side=H.yaw%6.2832>.05?-1:1,nt=C.nt
+line(range(16,t=>at(side*(.012+.012*t),-.27+(nt+.27)*t)),t=>.3+t)
+line(range(20,t=>at((t*2-1)*.048,nt-.05-.022*Math.sin(Math.PI*t))),t=>.6+Math.sin(Math.PI*t))
+}
+kv.className=cat.className=pn.className='hide'
+cw.appendChild(kv);cw.appendChild(cat);mid.appendChild(pn)
+const btn=(box,txt,f,cl)=>{const b=document.createElement('button');b.type='button';b.className='btn'+(cl||'');b.textContent=txt;b.onclick=f;box.appendChild(b);return b}
+const row=cls=>{const d=document.createElement('div');d.className='kr '+(cls||'');pn.appendChild(d);return d}
+const r1=row('op'),r2=row('op'),r3=row('op'),sl=document.createElement('div')
+sl.className='op ks';pn.appendChild(sl)
+const r4=row()
+const ui={}
+const sync=()=>{
+for(const k of['m','f'])ui[k].classList.toggle('on',H.g===k)
+for(const k of['r','g','t'])ui[k].classList.toggle('on',H.mode===k)
+gb.classList.toggle('on',H.guide)
+lk.textContent=H.lock?'Buka kunci':'Kunci'
+pn.classList.toggle('lk',H.lock)
+cat.classList.toggle('hide',!H.on||H.lock)
+kv.classList.toggle('hide',!H.on)
+pn.classList.toggle('hide',!H.on)
+ob.classList.toggle('ron',H.on)
+kv.style.opacity=H.op/100
+req()
+}
+ui.m=btn(r1,'Cowok',()=>{H.g='m';sync()})
+ui.f=btn(r1,'Cewek',()=>{H.g='f';sync()})
+ui.r=btn(r2,'Putar',()=>{H.mode='r';sync()})
+ui.g=btn(r2,'Geser',()=>{H.mode='g';sync()})
+ui.t=btn(r2,'Miring',()=>{H.mode='t';sync()})
+const view=a=>{H.yaw=a&&Math.abs(H.yaw-a)<.01?-a:a;H.pitch=H.roll=0;sync()}
+btn(r3,'Depan',()=>view(0))
+btn(r3,'3/4',()=>view(.7))
+btn(r3,'Samping',()=>view(1.5708))
+const gb=btn(r3,'Garis bantu',()=>{H.guide=!H.guide;sync()})
+const us=mkRow(sl,'Ukuran',100,()=>H.size,v=>{H.size=Math.max(8,v);req()})
+mkRow(sl,'Opasitas',100,()=>H.op,v=>{H.op=Math.max(10,v);kv.style.opacity=H.op/100})
+const lk=btn(r4,'Kunci',()=>{H.lock=!H.lock;ptr.clear();sync();toast(H.lock?'Kepala dikunci':'Kunci dibuka')},' pri')
+btn(r4,'Tutup',()=>{H.on=false;sync()})
+const ob=document.createElement('button')
+ob.className='ib';ob.title='Kepala 3D';ob.setAttribute('aria-label','Kepala 3D')
+ob.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 3c-5 0-7.5 3.500-7.500 8 0 4 4 8.500 7.500 10 3.500-1.500 7.500-6 7.500-10C19.500 6.500 17 3 12 3z"/><path d="M7.500 12h3M13.500 12h3M12 13v3"/></svg>'
+$('#cols').appendChild(ob)
+ob.onclick=()=>{H.on=!H.on;sync()}
+for(const t of['pointerdown','pointermove','pointerup','pointercancel','wheel'])pn.addEventListener(t,e=>e.stopPropagation())
+const ptr=new Map()
+const pos=e=>point(e,mid.getBoundingClientRect())
+const resize=v=>{H.size=Math.round(Math.min(100,Math.max(8,v))*10)/10;us();req()}
+cat.addEventListener('pointerdown',e=>{
+e.stopPropagation();e.preventDefault()
+cat.setPointerCapture(e.pointerId)
+ptr.set(e.pointerId,{...pos(e),pan:e.button>0||e.shiftKey})
+})
+cat.addEventListener('pointermove',e=>{
+e.stopPropagation()
+const o=ptr.get(e.pointerId)
+if(!o)return
+const p=pos(e),dx=p.x-o.x,dy=p.y-o.y
+if(ptr.size>1){
+const b=[...ptr].find(a=>a[0]!==e.pointerId)[1],d0=Math.hypot(o.x-b.x,o.y-b.y),d1=Math.hypot(p.x-b.x,p.y-b.y)
+H.x+=dx/2;H.y+=dy/2
+if(d0>1)resize(H.size*d1/d0)
+}else if(o.pan||H.mode==='g'){H.x+=dx;H.y+=dy}
+else{
+const s=Math.min(S.w,S.h)*H.size/100
+if(H.mode==='t')H.roll+=dx/s
+else{H.yaw+=dx/s*1.4;H.pitch=Math.min(1.2,Math.max(-1.2,H.pitch+dy/s*1.4))}
+}
+o.x=p.x;o.y=p.y
+req()
+})
+const end=e=>{e.stopPropagation();ptr.delete(e.pointerId)}
+cat.addEventListener('pointerup',end)
+cat.addEventListener('pointercancel',end)
+cat.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();resize(H.size*Math.exp(-e.deltaY*.001))},{passive:false})
+new MutationObserver(()=>{if(H.on&&(S.w!==H.w||S.h!==H.h))req()}).observe(cw,{attributes:true,attributeFilter:['style']})
+sync()
+})()
+</script>
+<script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))
 </script>
 </body>
