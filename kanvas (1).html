@@ -67,20 +67,25 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 #cw{position:absolute;left:0;top:0;transform-origin:0 0;background:#fff;box-shadow:0 2px 6px #0003;will-change:transform;touch-action:none;cursor:crosshair}
 #cw canvas{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
 #lys{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#ovc,#ovl{position:absolute;inset:0;pointer-events:none}
 #cv{pointer-events:auto!important;touch-action:none;z-index:9}
-#selbar{position:absolute;top:8px;left:8px;display:flex;gap:4px;z-index:4}
-#selbar button{border:0;border-radius:99px;background:var(--p);box-shadow:0 1px 4px #0003;padding:10px 12px;font-weight:600;font-size:14px;color:var(--t)}
+#selbar{position:absolute;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:4px;z-index:4;pointer-events:none}
+#tfbar{position:absolute;left:8px;right:8px;bottom:8px;z-index:4;display:grid;grid-template-columns:auto 1fr;gap:8px 10px;align-items:center;padding:10px 12px;border-radius:12px;background:var(--p);box-shadow:0 1px 4px #0003;font-size:12px;font-weight:600;color:var(--t)}
+#tfbar input{width:100%;min-width:0;accent-color:var(--a)}
+#selbar button{pointer-events:auto;border:0;border-radius:99px;background:var(--p);box-shadow:0 1px 4px #0003;padding:10px 12px;font-weight:600;font-size:14px;color:var(--t)}
 .badge{position:absolute;top:0;right:0;background:#ef4444;color:#fff;border-radius:99px;font-size:10px;padding:1px 5px}
 #lr{display:flex;flex-direction:column;gap:4px;overflow-y:auto;touch-action:pan-y}
 #lr{gap:0;max-height:168px;border:1px solid var(--l)}
 .lr{display:flex;align-items:center;gap:8px;height:42px;flex:none;padding-right:8px;border-left:3px solid #0000;border-bottom:1px solid var(--l);cursor:pointer}
 .lr:last-child{border-bottom:0}
 .lr.on{background:var(--s);border-left-color:var(--a)}
+.lr.clip{padding-left:14px}
 .lr canvas{width:32px;height:32px;flex:none;background:#fff;border:1px solid var(--l)}
 .lr span{flex:1;min-width:0;font-size:12px;font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .lx{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;font-size:11px}.lx input{width:100%;min-width:0;accent-color:var(--a)}
 .lg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;grid-column:1/3}
 .pn .lg .btn{border-radius:4px;min-height:32px;padding:4px}
+.pn .lg .btn.on{background:var(--a);border-color:var(--a);color:#fff}
 #rw{position:fixed;left:12px;top:120px;width:236px;height:200px;background:var(--p);border:1px solid var(--l);border-radius:12px;box-shadow:0 8px 24px #0004;z-index:15;display:flex;flex-direction:column;overflow:hidden;touch-action:none}
 #rh{display:flex;align-items:center;padding-left:10px;font-size:12px;font-weight:600;background:var(--s);cursor:move;touch-action:none}
 #rh span{flex:1;overflow:hidden;white-space:nowrap}
@@ -248,8 +253,9 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 <span class="av hide" id="oa" style="width:26px;height:26px;font-size:12px;border-width:1px"></span><span id="tm" class="hide"></span><button class="hide" id="fn">Selesai</button><span id="st"></span>
 </div>
 <div id="mid">
-<div id="cw"><div id="lys"></div><canvas id="ov"></canvas><canvas id="ov2"></canvas><canvas id="sl"></canvas><canvas id="cv"></canvas></div>
-<div id="selbar" class="hide"><button data-a="fill">Isi</button><button data-a="tone">Tone</button><button data-a="del">Hapus</button><button data-a="inv">Balik</button><button data-a="off">Lepas</button></div>
+<div id="cw"><div id="lys"></div><div id="ovc"><div id="ovl"><canvas id="ov"></canvas></div></div><canvas id="ov2"></canvas><canvas id="sl"></canvas><canvas id="cv"></canvas></div>
+<div id="selbar" class="hide"><button data-a="move">Geser</button><button data-a="fill">Isi</button><button data-a="tone">Tone</button><button data-a="del">Hapus</button><button data-a="inv">Balik</button><button data-a="off">Lepas</button></div>
+<div id="tfbar" class="hide"><span>Ukuran</span><input type="range" id="tfs" min="10" max="300" aria-label="Ukuran"><span>Putar</span><input type="range" id="tfr" min="-180" max="180" aria-label="Putar"><button class="btn" id="tfno">Batal</button><button class="btn pri" id="tfok">Selesai</button></div>
 <div id="toast" class="hide"></div>
 <div id="chat" class="hide">
 <div id="msgs"></div>
@@ -283,6 +289,7 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke
 <button class="ib" id="rb" data-i="image" title="Referensi" aria-label="Referensi"></button>
 <button class="ib" id="dl" data-i="download" title="Unduh PNG" aria-label="Unduh PNG"></button>
 <button class="ib" id="clr" data-i="trash" title="Hapus semua" aria-label="Hapus semua"></button>
+<button class="ib" id="flp" data-i="flip" title="Balik kanvas" aria-label="Balik kanvas"></button>
 <button class="ib" id="zr" title="Reset zoom" aria-label="Reset zoom">100%</button>
 </div>
 <div id="flt" class="fly hide"></div>
@@ -319,7 +326,7 @@ let PR=1
 class Stroker{
 constructor(ctx,w,h,bg,ovc){this.main=ctx;this.c=ctx;this.w=w;this.h=h;this.bg=bg;this.ovc=ovc;this.ovx=ovc.getContext('2d');this.mask=null;this.p={tool:'pen',color:'#000',size:4,ti:0,to:0};this.a=null;this.m=null;this.rem=0;this.sp=null;this.sk='';this.tmp=null;this.tc=null;this.pts=[];this.d=0;this.total=null;this.rp=false;this.useOv=false;this.pp=[]}
 get active(){return this.a!==null}
-setLayer(y){this.main=this.c=y.ctx;this.bg=y.bg?"#ffffff":null}
+setLayer(y){this.lock=!!y.lock;this.main=this.c=y.ctx;this.bg=y.bg?"#ffffff":null}
 ek(){return this.bg||"#ffffff"}
 tf(){
 const p=this.p
@@ -334,18 +341,18 @@ begin(p,x,y){
 this.p=p;this.a={x,y};this.m={x,y};this.rem=0;this.d=0;this.dp=0;this.pp0=PR;this.bb=[x,y,x,y];gbA(x,y,p.size*1.7+8)
 if(!this.rp){this.pts=[x,y];this.pp=[PR];this.total=null}
 const t=p.tool
-this.useOv=t!=='blur'&&(p.ti>0||p.to>0||!!p.sel||!!MA[t]||p.op<1)
+this.useOv=t!=='blur'&&(p.ti>0||p.to>0||!!p.sel||!!MA[t]||p.op<1||this.lock&&t!=='eraser')
 this.c=this.useOv?this.ovx:this.main
 this.ovc.style.opacity=this.useOv&&(MA[t]||1)*(p.op||1)<1?(MA[t]||1)*(p.op||1):''
 this.tn=t==='tone'?tonePat(this.c,p.color):null
 if(HR[t]){const h=HR[t];this.hn=Math.min(16,Math.max(3,Math.round(p.size*h[2]/LF)));this.ho=Array.from({length:this.hn},(_,i)=>(i*.618034%1-.5)*2)}
 this.er=t==='eraser'&&!this.bg
 const c=this.c,q=this.tf()
-c.globalAlpha=1;c.globalCompositeOperation=this.er&&!this.useOv?'destination-out':'source-over'
+c.globalAlpha=1;c.globalCompositeOperation=this.lock&&t==='blur'?'source-atop':this.er&&!this.useOv?'destination-out':'source-over'
 if(LN.has(t)&&!PN[t]&&!HR[t]){c.fillStyle=t==='eraser'?this.ek():this.tn||p.color;c.beginPath();c.arc(x,y,(WM[t]||1)*p.size*q/2,0,7);c.fill()}
 else if(PN[t]){const n=PN[t];c.fillStyle=p.color;c.globalAlpha=Math.min(1,n[1]+.05);c.beginPath();c.arc(x,y,Math.max(.6,p.size*n[0]/2)*q,0,7);c.fill();c.globalAlpha=1}
 else if(t==='chisel')this.chisel(x,y,x,y)
-else if(t==='brush'||t==='airbrush')this.stampLine({x,y},{x,y},this.spacing())
+else if(t==='brush'||t==='airbrush'||t==='hatch'||t==='cross')this.stampLine({x,y},{x,y},this.spacing())
 else if(SP[t])this.spray(x,y)
 else if(t==='blur')this.blurAt(x,y)
 }
@@ -395,11 +402,11 @@ if(t.width!==this.w||t.height!==this.h){t.width=this.w;t.height=this.h}
 g.globalCompositeOperation='source-over';g.clearRect(rx,ry,rw,rh);g.drawImage(this.ovc,rx,ry,rw,rh,rx,ry,rw,rh);g.globalCompositeOperation='destination-in';g.drawImage(this.mask,rx,ry,rw,rh,rx,ry,rw,rh);g.globalCompositeOperation='source-over'
 src=t
 }
-this.main.globalAlpha=(MA[p.tool]||1)*(p.op||1);this.main.globalCompositeOperation=this.er?'destination-out':'source-over';if(rw>0&&rh>0)this.main.drawImage(src,rx,ry,rw,rh,rx,ry,rw,rh);this.main.globalCompositeOperation='source-over';this.main.globalAlpha=1;this.ovc.style.opacity=''
+this.main.globalAlpha=(MA[p.tool]||1)*(p.op||1);this.main.globalCompositeOperation=this.er?'destination-out':this.lock?'source-atop':'source-over';if(rw>0&&rh>0)this.main.drawImage(src,rx,ry,rw,rh,rx,ry,rw,rh);this.main.globalCompositeOperation='source-over';this.main.globalAlpha=1;this.ovc.style.opacity=''
 this.ovx.clearRect(0,0,this.w,this.h)
 this.useOv=false;this.c=this.main
 }
-spacing(){const s=this.p.size,t=this.p.tool;return LF*(t==='brush'||t==='airbrush'?Math.max(1,s*.14):SP[t]?Math.max(2,s*.35):Math.max(2,s*.3))}
+spacing(){const s=this.p.size,t=this.p.tool;if(t==='hatch'||t==='cross')return Math.max(4,s*.28);return LF*(t==='brush'||t==='airbrush'?Math.max(1,s*.14):SP[t]?Math.max(2,s*.35):Math.max(2,s*.3))}
 hair(f,k,to,q){
 const c=this.c,p=this.p,h=HR[p.tool]
 let ax=k.x-f.x,ay=k.y-f.y,bx=to.x-k.x,by=to.y-k.y
@@ -458,7 +465,15 @@ let d=this.rem
 while(d<=dist){const k=dist===0?0:d/dist;this.stamp(a.x+dx*k,a.y+dy*k);d+=sp}
 this.rem=d-dist
 }
-stamp(x,y){const t=this.p.tool;if(t==='brush'||t==='airbrush')this.brushStamp(x,y);else if(SP[t])this.spray(x,y);else if(t==='blur')this.blurAt(x,y)}
+stamp(x,y){const t=this.p.tool;if(t==='brush'||t==='airbrush')this.brushStamp(x,y);else if(SP[t])this.spray(x,y);else if(t==='blur')this.blurAt(x,y);else if(t==='hatch'||t==='cross')this.hatch(x,y)}
+hatch(x,y){
+const c=this.c,p=this.p,q=this.tf(),L=p.size*.9*q,w=Math.max(.7,p.size*.06)*q
+c.fillStyle=p.color;c.globalAlpha=1
+for(const d of p.tool==='cross'?[0,90]:[0]){
+const a=-(S.ta*.9+d)*Math.PI/180,u=Math.cos(a),v=Math.sin(a)
+c.beginPath();c.moveTo(x-u*L,y-v*L);c.lineTo(x-v*w,y+u*w);c.lineTo(x+u*L,y+v*L);c.lineTo(x+v*w,y-u*w);c.fill()
+}
+}
 sprite(){
 const air=this.p.tool==='airbrush',r=Math.max(1,Math.round(this.p.size*(air?1.6:1.2))),key=this.p.tool+this.p.color+'|'+r
 if(this.sp&&this.sk===key)return this.sp
@@ -536,7 +551,7 @@ const pv=this.past[this.past.length-1];this.nb=0
 const l=S.lay.map(y=>{
 if(y.ref)return{id:y.id,n:y.n,v:y.v,ref:y}
 const o=pv&&pv.l.find(z=>z.id===y.id)
-return{id:y.id,n:y.n,v:y.v,bg:y.bg,op:y.op,tl:!o||!o.tl||id==='*'?this.grab(y):y.id===id?this.grab(y,o.tl,r):o.tl}
+return{id:y.id,n:y.n,v:y.v,bg:y.bg,op:y.op,bm:y.bm,clip:y.clip,lock:y.lock,tl:!o||!o.tl||id==='*'?this.grab(y):y.id===id?this.grab(y,o.tl,r):o.tl}
 })
 return{a:S.cur.id,l,b:this.nb}
 }
@@ -555,7 +570,7 @@ return im
 }
 go(s){
 const old=new Map(S.lay.map(y=>[y.id,y])),nx=this.nx
-S.lay=s.l.map(e=>{if(e.ref){e.ref.n=e.n;e.ref.v=e.v;return e.ref}const y=old.get(e.id)||mkLayer(e.id,e.n,e.bg);y.n=e.n;y.v=e.v;y.op=e.op;y.cv.style.opacity=y.op/100;e.tl.forEach((t,i)=>{if(t)y.ctx.putImageData(t,(i%nx)*64,((i/nx)|0)*64)});return y})
+S.lay=s.l.map(e=>{if(e.ref){e.ref.n=e.n;e.ref.v=e.v;return e.ref}const y=old.get(e.id)||mkLayer(e.id,e.n,e.bg);y.n=e.n;y.v=e.v;y.op=e.op;y.bm=e.bm;y.clip=e.clip;y.lock=e.lock;y.cv.style.opacity=y.op/100;e.tl.forEach((t,i)=>{if(t)y.ctx.putImageData(t,(i%nx)*64,((i/nx)|0)*64)});return y})
 if(!S.lay.includes(S.cur))S.cur=S.lay.find(y=>y.id===s.a)||S.lay[S.lay.length-1]
 relayer()
 }
@@ -662,11 +677,13 @@ P.hair='<path d="M5 21C7 14 10 8 12 3"/><path d="M9 21c1-6 2-12 3-18"/><path d="
 P.tone='<path d="M6 6h.01M12 6h.01M18 6h.01M9 12h.01M15 12h.01M21 12h.01M6 18h.01M12 18h.01M18 18h.01M3 12h.01"/>'
 P.lasso='<path d="M7 22a5 5 0 0 1-2-4"/><path d="M3.3 14A6.8 6.8 0 0 1 2 10c0-4.4 4.5-8 10-8s10 3.6 10 8-4.5 8-10 8a12 12 0 0 1-5-1"/><path d="M5 18a2 2 0 1 0 0-4 2 2 0 0 0 0 4"/>'
 P.hairf=P.hair
-Object.assign(P,{fine:P.pen,tech:P.pen,ball:P.pen,gpen:P.ink,maru:P.ink,saji:P.ink,school:P.pen,fountain:P.ink,gel:P.pen,needle:P.pen,sign:P.ink,bold:P.pen,water:P.brush,poster:P.brush,oil:P.brush,pastel:P.brush,hilite:P.marker,brushpen:P.brush,hb:P.pencil,b2:P.pencil,mech:P.pencil,colorp:P.crayon,sketch:P.charcoal})
+P.hatch='<path d="M4 13l9-9M5 19L19 5M11 20l9-9"/>'
+P.cross=P.hatch+'<path d="M4 11l9 9M5 5l14 14M11 4l9 9"/>'
+Object.assign(P,{pick:'<path d="M14 6l4 4M16 8l2.5-4.5a2 2 0 0 1 2 2L16 8M15 9l-9 9-3 3v-3l9-9"/>',flip:'<path d="M12 3v18M9 7 3 17h6zM15 7l6 10h-6z"/>',fine:P.pen,tech:P.pen,ball:P.pen,gpen:P.ink,maru:P.ink,saji:P.ink,school:P.pen,fountain:P.ink,gel:P.pen,needle:P.pen,sign:P.ink,bold:P.pen,water:P.brush,poster:P.brush,oil:P.brush,pastel:P.brush,hilite:P.marker,brushpen:P.brush,hb:P.pencil,b2:P.pencil,mech:P.pencil,colorp:P.crayon,sketch:P.charcoal})
 const ic=n=>'<svg viewBox="0 0 24 24">'+P[n]+'</svg>'
 document.querySelectorAll('[data-i]').forEach(e=>{e.innerHTML=ic(e.dataset.i)})
-const BRUSHES=[['pen','Pulpen','Pulpen'],['fine','Fineliner','Pulpen'],['tech','Teknis','Pulpen'],['ball','Bolpoin','Pulpen'],['gpen','G-Pen','Pulpen'],['ink','Tinta','Pulpen'],['brushpen','Kuas Pena','Pulpen'],['maru','Maru Pen','Pulpen'],['saji','Saji Pen','Pulpen'],['school','School Pen','Pulpen'],['fountain','Pena Celup','Pulpen'],['gel','Pulpen Gel','Pulpen'],['needle','Pena Jarum','Pulpen'],['sign','Tanda Tangan','Pulpen'],['bold','Pulpen Tebal','Pulpen'],['pencil','Pensil','Pensil'],['hb','Pensil HB','Pensil'],['b2','Pensil 2B','Pensil'],['mech','Pensil Mekanik','Pensil'],['colorp','Pensil Warna','Pensil'],['sketch','Pensil Sketsa','Pensil'],['marker','Spidol','Kuas'],['chisel','Kaligrafi','Kuas'],['brush','Kuas Lembut','Kuas'],['airbrush','Airbrush','Kuas'],['crayon','Krayon','Kuas'],['charcoal','Arang','Kuas'],['spray','Semprot','Kuas'],['water','Cat Air','Kuas'],['poster','Cat Poster','Kuas'],['oil','Cat Minyak','Kuas'],['pastel','Pastel','Kuas'],['hilite','Stabilo','Kuas'],['hair','Rambut','Rambut'],['hairf','Rambut Halus','Rambut'],['tone','Tone Titik','Tone']]
-const TOOLS=[['eraser','Penghapus'],['fill','Ember Cat'],['blur','Blur'],['wand','Tongkat Sihir'],['lasso','Lasso']]
+const BRUSHES=[['pen','Pulpen','Pulpen'],['fine','Fineliner','Pulpen'],['tech','Teknis','Pulpen'],['ball','Bolpoin','Pulpen'],['gpen','G-Pen','Pulpen'],['ink','Tinta','Pulpen'],['brushpen','Kuas Pena','Pulpen'],['maru','Maru Pen','Pulpen'],['saji','Saji Pen','Pulpen'],['school','School Pen','Pulpen'],['fountain','Pena Celup','Pulpen'],['gel','Pulpen Gel','Pulpen'],['needle','Pena Jarum','Pulpen'],['sign','Tanda Tangan','Pulpen'],['bold','Pulpen Tebal','Pulpen'],['pencil','Pensil','Pensil'],['hb','Pensil HB','Pensil'],['b2','Pensil 2B','Pensil'],['mech','Pensil Mekanik','Pensil'],['colorp','Pensil Warna','Pensil'],['sketch','Pensil Sketsa','Pensil'],['marker','Spidol','Kuas'],['chisel','Kaligrafi','Kuas'],['brush','Kuas Lembut','Kuas'],['airbrush','Airbrush','Kuas'],['crayon','Krayon','Kuas'],['charcoal','Arang','Kuas'],['spray','Semprot','Kuas'],['water','Cat Air','Kuas'],['poster','Cat Poster','Kuas'],['oil','Cat Minyak','Kuas'],['pastel','Pastel','Kuas'],['hilite','Stabilo','Kuas'],['hair','Rambut','Rambut'],['hairf','Rambut Halus','Rambut'],['tone','Tone Titik','Tone'],['hatch','Arsir','Tone'],['cross','Arsir Silang','Tone']]
+const TOOLS=[['eraser','Penghapus'],['fill','Ember Cat'],['blur','Blur'],['wand','Tongkat Sihir'],['lasso','Lasso'],['pick','Pipet']]
 const isBr=t=>BRUSHES.some(b=>b[0]===t)
 const WK='wg-wa-follow',wl=$('#wlk');let WU=false
 try{WU=localStorage.getItem(WK)==='1'}catch(x){}
@@ -708,7 +725,7 @@ const applyV=()=>{
 const m=$('#mid'),c=Math.cos(V.r),s=Math.sin(V.r),W=S.w*V.k*V.z,H=S.h*V.k*V.z
 const x0=Math.min(0,W*c,W*c-H*s,-H*s),x1=Math.max(0,W*c,W*c-H*s,-H*s),y0=Math.min(0,W*s,W*s+H*c,H*c),y1=Math.max(0,W*s,W*s+H*c,H*c)
 V.x=Math.min(m.clientWidth-40-x0,Math.max(40-x1,V.x));V.y=Math.min(m.clientHeight-40-y0,Math.max(40-y1,V.y))
-cwEl.style.transform='translate('+V.x+'px,'+V.y+'px) rotate('+V.r+'rad) scale('+V.z+')'
+cwEl.style.transform='translate('+V.x+'px,'+V.y+'px) rotate('+V.r+'rad) scale('+V.z+')'+(V.f?' translate('+S.w*V.k+'px,0) scale(-1,1)':'')
 const ir=V.z*V.k>2?'pixelated':'auto',zt=Math.round(V.z*V.k*100)+'%'
 if(AV.ir!==ir){AV.ir=ir;lysEl.style.imageRendering=ir}
 if(AV.zt!==zt){AV.zt=zt;zrEl.textContent=zt}
@@ -719,7 +736,23 @@ V.k=k;V.z=1;V.r=0;V.x=(m.clientWidth-S.w*k)/2;V.y=(m.clientHeight-S.h*k)/2
 w.style.width=S.w*k+'px';w.style.height=S.h*k+'px'
 applyV()
 }
-const refresh=()=>{$('#undo').disabled=!S.hist.canUndo;$('#redo').disabled=!S.hist.canRedo}
+const refresh=()=>{$('#undo').disabled=!S.hist.canUndo;$('#redo').disabled=!S.hist.canRedo;syncMask()}
+let mgen=0
+const baseOf=i=>{if(S.lay[i].clip&&!S.lay[i].ref)for(let j=i-1;j>=0;j--)if(!S.lay[j].clip&&!S.lay[j].ref)return S.lay[j]}
+const setMask=(e,u)=>{e.style.maskImage=e.style.webkitMaskImage=u?'url('+u+')':'';e.style.maskSize=e.style.webkitMaskSize='100% 100%'}
+const syncMask=()=>{
+const g=++mgen,need=new Map(),want=(y,e)=>{if(!y)return setMask(e,'');need.has(y)?need.get(y).push(e):need.set(y,[e])}
+S.lay.forEach((y,i)=>{const b=baseOf(i);y.cv.style.display=y.v&&(!b||b.v)?'':'none';want(b,y.cv)})
+want(baseOf(S.lay.indexOf(S.cur)),$('#ovc'))
+want(S.cur.lock&&S.cur,$('#ovl'))
+$('#ovc').style.mixBlendMode=S.cur.bm?'multiply':''
+need.forEach((els,y)=>y.cv.toBlob(b=>{
+if(g!==mgen||!b)return
+const u=URL.createObjectURL(b),im=new Image()
+im.onload=()=>{if(g!==mgen)return URL.revokeObjectURL(u);els.forEach(e=>setMask(e,u));URL.revokeObjectURL(y.mu);y.mu=u}
+im.src=u
+}))
+}
 const tmps=[]
 const tmp=i=>{const c=tmps[i]||(tmps[i]=document.createElement('canvas'));c.width=S.w;c.height=S.h;return c}
 const hs=(id,r)=>{S.hist.snap(id,r);refresh()}
@@ -734,17 +767,21 @@ return{id,n,v:true,bg,cv:c,ctx:x,op:100}
 }
 const relayer=()=>{
 $('#lys').replaceChildren(...S.lay.map(y=>y.cv))
-S.lay.forEach(y=>{y.cv.style.display=y.v?'':'none'})
+S.lay.forEach(y=>{y.cv.style.mixBlendMode=y.bm?'multiply':''})
 S.ctx=S.cur.ctx;S.loc.setLayer(S.cur);S.rem.setLayer(S.cur.ref?S.lay.find(y=>!y.ref):S.cur)
+syncMask()
 }
 const flat=(n,tr)=>{
 const t=n?document.createElement('canvas'):tmp(2)
 t.width=S.w;t.height=S.h
 const g=t.getContext('2d')
 if(!tr){g.fillStyle='#fff';g.fillRect(0,0,S.w,S.h)}
-S.lay.forEach(y=>{if(y.v&&!y.ref){g.globalAlpha=y.op/100
-if(tr&&y.bg){const q=tmp(3),h=q.getContext('2d');h.drawImage(y.cv,0,0);const im=h.getImageData(0,0,S.w,S.h),d=im.data;for(let i=0;i<d.length;i+=4)if(d[i]===255&&d[i+1]===255&&d[i+2]===255)d[i+3]=0;h.putImageData(im,0,0);g.drawImage(q,0,0)}else g.drawImage(y.cv,0,0)}})
-g.globalAlpha=1
+S.lay.forEach((y,i)=>{if(y.v&&!y.ref){const b=baseOf(i);let src=y.cv
+if(b&&!b.v)return
+if(tr&&y.bg){const q=tmp(3),h=q.getContext('2d');h.drawImage(y.cv,0,0);const im=h.getImageData(0,0,S.w,S.h),d=im.data;for(let i=0;i<d.length;i+=4)if(d[i]===255&&d[i+1]===255&&d[i+2]===255)d[i+3]=0;h.putImageData(im,0,0);src=q}
+if(b){const q=tmp(4),h=q.getContext('2d');h.drawImage(src,0,0);h.globalCompositeOperation='destination-in';h.drawImage(b.cv,0,0);src=q}
+g.globalAlpha=y.op/100;g.globalCompositeOperation=y.bm?'multiply':'source-over';g.drawImage(src,0,0)}})
+g.globalAlpha=1;g.globalCompositeOperation='source-over'
 return t
 }
 const setSel=m=>{
@@ -777,7 +814,7 @@ if(S.cur.ref)return toast('Layer galeri hanya referensi')
 const t=tmp(0),g=t.getContext('2d')
 g.fillStyle=tonePat(g,S.color);g.fillRect(0,0,S.w,S.h)
 g.globalCompositeOperation='destination-in';g.drawImage(S.sel.cv,0,0)
-S.ctx.globalAlpha=1;S.ctx.globalCompositeOperation='source-over';S.ctx.drawImage(t,0,0)
+S.ctx.globalAlpha=1;S.ctx.globalCompositeOperation=S.cur.lock?'source-atop':'source-over';S.ctx.drawImage(t,0,0);S.ctx.globalCompositeOperation='source-over'
 hd();queueSync()
 }
 const maskFill=color=>{
@@ -785,22 +822,76 @@ if(S.cur.ref)return toast('Layer galeri hanya referensi')
 const t=tmp(0),g=t.getContext('2d')
 g.fillStyle=color||'#fff';g.fillRect(0,0,S.w,S.h)
 g.globalCompositeOperation='destination-in';g.drawImage(S.sel.cv,0,0)
-S.ctx.globalAlpha=1;S.ctx.globalCompositeOperation=!color&&!S.cur.bg?'destination-out':'source-over';S.ctx.drawImage(t,0,0);S.ctx.globalCompositeOperation='source-over'
+S.ctx.globalAlpha=1;S.ctx.globalCompositeOperation=!color&&!S.cur.bg?'destination-out':S.cur.lock?'source-atop':'source-over';S.ctx.drawImage(t,0,0);S.ctx.globalCompositeOperation='source-over'
 hd();queueSync()
 }
 document.querySelectorAll('#selbar button').forEach(b=>{b.onclick=()=>{
 const a=b.dataset.a
 if(!S.sel)return
-if(a==='fill')maskFill(S.color)
+if(a==='move')tfStart()
+else if(a==='fill')maskFill(S.color)
 else if(a==='del')maskFill(null)
 else if(a==='inv')setSel(S.sel.d.map(v=>v?0:1))
 else if(a==='tone')maskTone()
 else setSel(null)
 }})
 
+let TF=null,PK=null
+const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+const tfMat=(g,t)=>{g.translate(t.cx+t.dx,t.cy+t.dy);g.rotate(t.r*Math.PI/180);g.scale(t.s,t.s)}
+const tfPut=(y,src)=>{y.ctx.globalCompositeOperation='copy';y.ctx.drawImage(src,0,0);y.ctx.globalCompositeOperation='source-over'}
+const tfDraw=()=>{
+const t=TF,g=t.y.ctx,o=$('#sl').getContext('2d'),u=1/(V.k*V.z*t.s)
+tfPut(t.y,t.base)
+g.save();tfMat(g,t);g.drawImage(t.img,-t.w/2,-t.h/2);g.restore()
+o.clearRect(0,0,S.w,S.h);o.save();tfMat(o,t)
+o.lineWidth=4*u;o.strokeStyle='#fff';o.strokeRect(-t.w/2,-t.h/2,t.w,t.h)
+o.lineWidth=2*u;o.strokeStyle='#1565c0';o.setLineDash([7*u,5*u]);o.strokeRect(-t.w/2,-t.h/2,t.w,t.h)
+o.restore()
+}
+const tfStart=()=>{
+if(!S.sel||TF)return
+const y=S.cur,d=S.sel.d,sc=S.sel.cv
+if(y.ref)return toast('Layer galeri hanya referensi')
+if(!y.v)return toast('Layer tersembunyi')
+let x0=S.w,y0=S.h,x1=0,y1=0
+for(let p=0;p<d.length;p++)if(d[p]){const x=p%S.w,r=p/S.w|0;x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,r);y1=Math.max(y1,r)}
+const w=x1-x0+1,h=y1-y0+1,img=cnv(w,h),msk=cnv(w,h),orig=cnv(S.w,S.h),base=cnv(S.w,S.h),ig=img.getContext('2d'),bg=base.getContext('2d')
+msk.getContext('2d').drawImage(sc,x0,y0,w,h,0,0,w,h)
+ig.drawImage(y.cv,x0,y0,w,h,0,0,w,h);ig.globalCompositeOperation='destination-in';ig.drawImage(msk,0,0)
+orig.getContext('2d').drawImage(y.cv,0,0)
+bg.drawImage(orig,0,0);bg.globalCompositeOperation='destination-out';bg.drawImage(sc,0,0)
+if(y.bg){bg.globalCompositeOperation='destination-over';bg.fillStyle='#fff';bg.fillRect(0,0,S.w,S.h)}
+TF={y,d,img,msk,orig,base,w,h,cx:x0+w/2,cy:y0+h/2,dx:0,dy:0,r:0,s:1,g:null}
+$('#tfs').value=100;$('#tfr').value=0
+$('#selbar').classList.add('hide');$('#tfbar').classList.remove('hide')
+tfDraw()
+}
+const tfEnd=cancel=>{
+const t=TF
+if(!t)return
+TF=null;$('#tfbar').classList.add('hide')
+if(cancel||!(t.dx||t.dy||t.r||t.s!==1)){tfPut(t.y,t.orig);setSel(t.d);return}
+const g=cnv(S.w,S.h).getContext('2d')
+tfMat(g,t);g.drawImage(t.msk,-t.w/2,-t.h/2)
+const px=g.getImageData(0,0,S.w,S.h).data,d=new Uint8Array(S.w*S.h)
+for(let i=0;i<d.length;i++)if(px[i*4+3]>127)d[i]=1
+setSel(d);hs(t.y.id)
+}
+$('#tfs').oninput=e=>{if(TF){TF.s=e.target.value/100;tfDraw()}}
+$('#tfr').oninput=e=>{if(TF){TF.r=+e.target.value;tfDraw()}}
+$('#tfok').onclick=()=>tfEnd()
+$('#tfno').onclick=()=>tfEnd(true)
+document.addEventListener('pointerdown',e=>{if(TF&&(!e.target.closest('#mid,#tfbar')||e.target.closest('#selbar,#chat')))tfEnd()},true)
+const pick=(x,y)=>{
+if(x<0||y<0||x>=S.w||y>=S.h)return
+fromRgb([...PK.getImageData(x,y,1,1).data].slice(0,3));apply()
+}
+
 const initCanvas=(w,h)=>{
 S.w=w;S.h=h
 for(const id of ['cv','ov','ov2','sl']){const e=$('#'+id);e.width=w;e.height=h}
+TF=PK=null;$('#tfbar').classList.add('hide');V.f=false;$('#flp').classList.remove('ron')
 S.nid=1;S.cur=mkLayer(1,'Latar',true);S.lay=[S.cur];S.ctx=S.cur.ctx
 S.loc=new Stroker(S.ctx,w,h,'#ffffff',$('#ov'));S.rem=new Stroker(S.ctx,w,h,'#ffffff',$('#ov2'))
 $('#lys').replaceChildren(S.cur.cv)
@@ -813,6 +904,8 @@ const addPt=(x,y)=>S.loc.move(x,y)
 const kStab=()=>1/(1+S.stab*.12)
 const finish=()=>{
 document.body.classList.remove('dr')
+if(TF){TF.g=null;S.aid=null;return}
+if(PK){PK=null;S.aid=null;S.tool=S.br;updTb();saveCfg();return}
 if(S.ls){lsEnd();S.aid=null;return}
 if(S.loc.active){
 const live=!S.loc.p.sel
@@ -881,7 +974,7 @@ $('#rw').classList.add('hide');$('#lpd').classList.add('hide');$('#rv').classLis
 show('menu')
 }
 
-const point=(e,r)=>{const c=Math.cos(V.r),s=Math.sin(V.r),dx=e.clientX-r.left-V.x,dy=e.clientY-r.top-V.y,k=V.k*V.z;return{x:(dx*c+dy*s)/k,y:(dy*c-dx*s)/k}}
+const point=(e,r)=>{const c=Math.cos(V.r),s=Math.sin(V.r),dx=e.clientX-r.left-V.x,dy=e.clientY-r.top-V.y,k=V.k*V.z;const x=(dx*c+dy*s)/k;return{x:V.f?S.w-x:x,y:(dy*c-dx*s)/k}}
 let rect=null,tap=null,gs=null,lt=0,lx=0,ly=0
 const ptr=new Map()
 const growSel=(m,d,w,sx,sy,lim)=>{
@@ -912,7 +1005,7 @@ for(let p=0;p<m.length;p++)if(m[p]){put(p,255);const cx=p%W;if(cx===0||cx===W-1|
 const l1=[];grow(l0,l1);grow(l1,[])
 g.putImageData(img,0,0)
 if(S.sel){g.globalCompositeOperation='destination-in';g.drawImage(S.sel.cv,0,0)}
-S.ctx.globalAlpha=Math.max(5,S.op)/100;S.ctx.drawImage(t,0,0);S.ctx.globalAlpha=1
+S.ctx.globalAlpha=Math.max(5,S.op)/100;S.ctx.globalCompositeOperation=S.cur.lock?'source-atop':'source-over';S.ctx.drawImage(t,0,0);S.ctx.globalAlpha=1;S.ctx.globalCompositeOperation='source-over'
 hd()
 
 }
@@ -954,12 +1047,14 @@ const d=g.getImageData(0,0,bw,bh).data,m=new Uint8Array(S.w*S.h)
 for(let y=0;y<bh;y++)for(let x=0;x<bw;x++)if(d[(y*bw+x)*4+3]>127)m[(y+y0)*S.w+x+x0]=1
 setSel(m)
 }
-const abort=()=>{if(S.ls){lsEnd(1);S.aid=null;return}const h=S.hist,f=h.fut,t=h.past[h.past.length-1];finish();if(h.past[h.past.length-1]===t||!h.drop(S.cur.id))doUndo();else refresh();h.fut=f}
+const abort=()=>{if(TF||PK){if(TF)TF.g=null;PK=null;S.aid=null;return}if(S.ls){lsEnd(1);S.aid=null;return}const h=S.hist,f=h.fut,t=h.past[h.past.length-1];finish();if(h.past[h.past.length-1]===t||!h.drop(S.cur.id))doUndo();else refresh();h.fut=f}
 $('#mid').addEventListener('pointerdown',e=>{
-if(e.target.closest('#selbar,#chat')||S.over||S.aid!==null||tap||(e.pointerType==='touch'&&!e.isPrimary)||(e.pointerType==='mouse'&&e.button!==0))return
-if(S.cur.ref)return toast('Layer galeri hanya referensi')
+if(e.target.closest('#selbar,#tfbar,#chat')||S.over||S.aid!==null||tap||(e.pointerType==='touch'&&!e.isPrimary)||(e.pointerType==='mouse'&&e.button!==0))return
 rect=mid.getBoundingClientRect()
 const{x,y}=point(e,rect)
+if(TF){e.currentTarget.setPointerCapture(e.pointerId);S.aid=e.pointerId;TF.g={x:x-TF.dx,y:y-TF.dy};return}
+if(S.tool==='pick'){e.currentTarget.setPointerCapture(e.pointerId);S.aid=e.pointerId;PK=flat().getContext('2d');pick(x,y);return}
+if(S.cur.ref)return toast('Layer galeri hanya referensi')
 if(S.tool==='wand'||S.tool==='fill'){
 if(x<0||y<0||x>=S.w||y>=S.h)return
 if(S.tool==='fill'&&!S.cur.v)return toast('Layer tersembunyi')
@@ -979,6 +1074,8 @@ gbR();S.loc.begin(p,x,y)
 })
 $('#mid').addEventListener('pointermove',e=>{
 if(S.aid!==e.pointerId)return
+if(TF){if(TF.g){const r=point(e,rect);TF.dx=r.x-TF.g.x;TF.dy=r.y-TF.g.y;tfDraw()}return}
+if(PK){const r=point(e,rect);pick(r.x,r.y);return}
 if(S.ls){lsMove(e);return}
 const es=!LOW&&e.getCoalescedEvents?e.getCoalescedEvents():null
 for(const v of es&&es.length?es:[e]){
@@ -1009,7 +1106,7 @@ const f=nz/V.z
 V.x=px-(px-V.x)*f;V.y=py-(py-V.y)*f;V.z=nz;applyV()
 }
 mid.addEventListener('pointerdown',e=>{
-if(e.target.closest('#selbar,#chat'))return
+if(e.target.closest('#selbar,#tfbar,#chat'))return
 if(e.pointerType==='touch'){
 if(e.isPrimary){ptr.clear();gs=null}
 ptr.set(e.pointerId,{x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY})
@@ -1034,9 +1131,10 @@ mid.addEventListener('pointerup',mup)
 mid.addEventListener('pointercancel',mup)
 mid.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.clientX,e.clientY,V.z*Math.exp(-e.deltaY*.0015))},{passive:false})
 $('#zr').onclick=fit
+$('#flp').onclick=()=>{V.f=!V.f;$('#flp').classList.toggle('ron',V.f);applyV()}
 
-const doUndo=()=>{if(S.hist.undo()){refresh();queueSync();return true}return false}
-const doRedo=()=>{if(S.hist.redo()){refresh();queueSync();return true}return false}
+const doUndo=()=>{tfEnd();if(S.hist.undo()){refresh();queueSync();return true}return false}
+const doRedo=()=>{tfEnd();if(S.hist.redo()){refresh();queueSync();return true}return false}
 $('#clr').onclick=()=>dialog('Hapus semua?','Seluruh gambar akan dihapus.',[['Batal'],['Hapus',()=>{S.lay.forEach(y=>{if(y.ref)return;y.ctx.globalAlpha=1;if(y.bg){y.ctx.fillStyle='#fff';y.ctx.fillRect(0,0,S.w,S.h)}else y.ctx.clearRect(0,0,S.w,S.h)});hs('*')},1]])
 const dlFlat=(t,q,x,tr)=>flat(1,tr).toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='kanvas-'+Date.now()+'.'+x;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},t,q)
 $('#dl').onclick=()=>dialog('Unduh gambar','Pilih format',[['Batal'],['JPG',()=>dlFlat('image/jpeg',.92,'jpg')],['Transparan',()=>dlFlat('image/png',undefined,'png',1)],['PNG',()=>dlFlat('image/png',undefined,'png'),1],['Proyek',()=>saveProj()]])
@@ -1233,7 +1331,7 @@ const b=e.target.closest('#more,#alt,#cus')
 fly(b?{more:'cols',alt:'flt',cus:'pcus'}[b.id]:'')
 })
 $('#mid').addEventListener('pointerdown',()=>fly(''))
-const shut=()=>['cpd','spd','lpd','bpd','gpd'].forEach(i=>{const e=$('#'+i);e&&e.classList.add('hide')})
+const shut=()=>['cpd','spd','lpd','bpd','gpd','mpd'].forEach(i=>{const e=$('#'+i);e&&e.classList.add('hide')})
 document.addEventListener('click',e=>{if(!e.target.closest('.pn,#bd'))shut()},true)
 $('#mid').addEventListener('pointerdown',shut,true)
 $('#thm').onclick=$('#thm2').onclick=()=>setTh(!document.documentElement.dataset.d)
@@ -1271,7 +1369,7 @@ const b=$('#lr'),c=$('#lc'),st=b.scrollTop
 b.innerHTML=c.innerHTML=''
 for(let i=S.lay.length-1;i>=0;i--){
 const y=S.lay[i],on=y===S.cur,r=document.createElement('div')
-r.className='lr'+(on?' on':'')
+r.className='lr'+(on?' on':'')+(y.clip?' clip':'')
 r.innerHTML='<button class="ib" aria-label="'+(y.v?'Sembunyikan':'Tampilkan')+'">'+ic(y.v?'eye':'eyeoff')+'</button><canvas width="72" height="72"></canvas><span></span>'
 const k=72/Math.max(S.w,S.h),w=S.w*k,h=S.h*k
 r.children[1].getContext('2d').drawImage(y.cv,(72-w)/2,(72-h)/2,w,h)
@@ -1284,24 +1382,30 @@ const x=document.createElement('div');x.className='lx'
 sld(x,'Kepekatan',5,100,y.op,v=>{y.op=v;y.cv.style.opacity=v/100},()=>hs())
 if(y.ref)[['Ukuran',20,300,'s'],['Kiri/kanan',-100,100,'x'],['Atas/bawah',-100,100,'y'],['Putar',-180,180,'r']].forEach(([l,mn,mx,k])=>sld(x,l,mn,mx,y.tf[k],v=>{y.tf[k]=v;applyTf(y)},()=>hs()))
 const q=document.createElement('div');q.className='lg'
-;[['Naik',()=>mv(1),i===S.lay.length-1],['Turun',()=>mv(-1),i===0],['Nama',ren],['Salin',dup],['Gabung',mrg,y.ref||i<1||S.lay[i-1].ref],['Hapus',del,!y.ref&&S.lay.filter(v=>!v.ref).length<2]].forEach(([l,f,off])=>{const t=document.createElement('button');t.className='btn';t.textContent=l;t.disabled=!!off;t.onclick=f;q.appendChild(t)})
+;[['Naik',()=>mv(1),i===S.lay.length-1],['Turun',()=>mv(-1),i===0],['Nama',ren],['Salin',dup],['Gabung',mrg,y.ref||i<1||S.lay[i-1].ref||S.lay[i-1].clip&&!y.clip],['Hapus',del,!y.ref&&S.lay.filter(v=>!v.ref).length<2],['Multiply',()=>tog('bm'),y.ref,y.bm],['Clipping',()=>tog('clip'),y.ref||i<1&&!y.clip,y.clip],['Kunci alpha',()=>tog('lock'),y.ref,y.lock]].forEach(([l,f,off,on])=>{const t=document.createElement('button');t.className=on?'btn on':'btn';t.textContent=l;t.disabled=!!off;t.onclick=f;q.appendChild(t)})
 x.appendChild(q);c.appendChild(x)
 }
 b.scrollTop=st
 }
+const tog=k=>{S.cur[k]=!S.cur[k];relayer();hs();drawLP()}
 const ren=()=>{const n=prompt('Nama layer',S.cur.n);if(n&&n.trim()){S.cur.n=n.trim().slice(0,20);hs();drawLP()}}
 const dup=()=>{
 if(S.lay.length>=12)return toast('Maksimal 12 layer')
 const o=S.cur,y=mkLayer(++S.nid,o.n.slice(0,14)+' salin',false)
-y.ctx.drawImage(o.cv,0,0);y.op=o.op;y.cv.style.opacity=y.op/100;y.v=o.v
+y.ctx.drawImage(o.cv,0,0);y.op=o.op;y.bm=o.bm;y.clip=o.clip;y.lock=o.lock;y.cv.style.opacity=y.op/100;y.v=o.v
 if(o.ref){y.ref=true;y.tf={...o.tf};applyTf(y)}
 S.lay.splice(S.lay.indexOf(o)+1,0,y);S.cur=y
 relayer();hs(y.id);drawLP()
 }
 const mrg=()=>{
 const i=S.lay.indexOf(S.cur),d=S.lay[i-1]
-if(i<1||d.ref)return toast('Tidak bisa digabung')
-if(S.cur.v){d.ctx.globalAlpha=S.cur.op/100;d.ctx.drawImage(S.cur.cv,0,0);d.ctx.globalAlpha=1}
+if(i<1||d.ref||d.clip&&!S.cur.clip)return toast('Tidak bisa digabung')
+const b=baseOf(i)
+if(S.cur.v&&(!b||b.v)){
+let src=S.cur.cv
+if(b&&!d.clip){src=tmp(4);const g=src.getContext('2d');g.drawImage(S.cur.cv,0,0);g.globalCompositeOperation='destination-in';g.drawImage(b.cv,0,0)}
+d.ctx.globalAlpha=S.cur.op/100;d.ctx.globalCompositeOperation=S.cur.bm?'multiply':'source-over';d.ctx.drawImage(src,0,0);d.ctx.globalAlpha=1;d.ctx.globalCompositeOperation='source-over'
+}
 S.lay.splice(i,1);S.cur=d
 relayer();hs(d.id);drawLP()
 }
@@ -1483,6 +1587,7 @@ card({n:(PF.n||'Pemain')+' (kamu)',img:PF.img,c:PF.c},S.mineUrl,'png','Menyiapka
 card(S.opp||{n:'Teman',img:'',c:1},S.oppUrl,'jpg',S.link&&S.link.open?'Menerima gambar...':'Gambar tidak diterima')
 }
 const endRound=()=>{
+tfEnd()
 if(S.over||!S.duo)return
 S.over=true
 clearInterval(S.tmr)
@@ -1531,7 +1636,7 @@ for(const e of d.l){
 const y=mkLayer(e.id,e.n,e.bg),b=await createImageBitmap(e.blob)
 y.ctx.globalCompositeOperation='copy';y.ctx.drawImage(b,0,0);y.ctx.globalCompositeOperation='source-over'
 if(b.close)b.close()
-y.v=e.v;y.op=e.op;y.cv.style.opacity=y.op/100
+y.v=e.v;y.op=e.op;y.bm=e.bm;y.clip=e.clip;y.lock=e.lock;y.cv.style.opacity=y.op/100
 if(e.ref){y.ref=true;y.tf=e.tf;applyTf(y)}
 ls.push(y)
 }
@@ -1580,7 +1685,7 @@ im.src=u
 }
 
 const saveProj=()=>{
-const o={k:'kanvas',w:S.w,h:S.h,nid:S.nid,a:S.cur.id,l:S.lay.map(y=>({id:y.id,n:y.n,v:y.v,bg:y.bg,ref:!!y.ref,op:y.op,tf:y.tf,u:y.cv.toDataURL('image/png')}))}
+const o={k:'kanvas',w:S.w,h:S.h,nid:S.nid,a:S.cur.id,l:S.lay.map(y=>({id:y.id,n:y.n,v:y.v,bg:y.bg,ref:!!y.ref,op:y.op,bm:y.bm,clip:y.clip,lock:y.lock,tf:y.tf,u:y.cv.toDataURL('image/png')}))}
 const u=URL.createObjectURL(new Blob([JSON.stringify(o)],{type:'application/json'}))
 dlUrl(u,'json');setTimeout(()=>URL.revokeObjectURL(u),2000)
 }
@@ -1592,7 +1697,7 @@ try{
 const o=JSON.parse(await f.text())
 if(o.k!=='kanvas'||!Array.isArray(o.l)||!o.l.length||!(o.w>0&&o.h>0&&o.w<=4000&&o.h<=4000))throw 0
 const l=[]
-for(const y of o.l){if(y.ref&&!y.tf)throw 0;l.push({id:y.id,n:y.n,v:y.v,bg:y.bg,ref:y.ref,op:y.op,tf:y.tf,blob:await(await fetch(y.u)).blob()})}
+for(const y of o.l){if(y.ref&&!y.tf)throw 0;l.push({id:y.id,n:y.n,v:y.v,bg:y.bg,ref:y.ref,op:y.op,bm:y.bm,clip:y.clip,lock:y.lock,tf:y.tf,blob:await(await fetch(y.u)).blob()})}
 await restore({w:o.w,h:o.h,nid:o.nid,a:o.a,l})
 }catch(x){dialog('Gagal','File proyek tidak valid',[['OK',null,1]])}
 }
@@ -1803,7 +1908,7 @@ if(R.c&&Math.abs(Math.hypot(x-R.cx,y-R.cy)-R.r)<16/z()+p.size){const q=proj(x,y)
 ob.call(this,p,x,y)
 if(R.m){
 const mi=mirror(),o2=$('#ov2')
-mi.main=mi.c=this.main;mi.bg=this.bg;mi.mask=this.mask;mi.rp=false
+mi.main=mi.c=this.main;mi.bg=this.bg;mi.mask=this.mask;mi.lock=this.lock;mi.rp=false
 o2.style.webkitMaskImage=o2.style.maskImage=$('#ov').style.maskImage
 o2.style.webkitMaskSize=o2.style.maskSize='100% 100%'
 const r=refl(x,y)
@@ -2123,6 +2228,239 @@ cat.addEventListener('pointercancel',end)
 cat.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();resize(H.size*Math.exp(-e.deltaY*.001))},{passive:false})
 new MutationObserver(()=>{if(H.on&&(S.w!==H.w||S.h!==H.h))req()}).observe(cw,{attributes:true,attributeFilter:['style']})
 sync()
+})()
+</script>
+<script>
+(()=>{
+const M={tab:0,m:30,g:16,b:5,text:'',shape:'Oval',tail:'Kiri bawah',font:'Dialog',fs:30,v:false,out:false,n:50,th:40,hole:45,ang:0,ts:12,td:50,ta:45,dir:90,on:false,ra:0}
+const LAY=[[[1]],[[1],[1]],[[1],[1],[1],[1]],[[1,[.5,.5]],[1,[.5,.5]]],[[1.2],[1,[.6,.4]],[1,[.35,.35]]],[[1,[.45,.6]],[1.4],[1,[.55,.4]]]]
+const FONT={Dialog:'600 $px casual,"Comic Neue","Comic Sans MS",sans-serif',Narasi:'$px "Noto Serif",Georgia,serif',SFX:'italic 900 $px Impact,"Arial Narrow",sans-serif-condensed,sans-serif'}
+const mid=$('#mid'),unit=()=>Math.max(S.w,S.h)/1000,rad=d=>d*Math.PI/180
+let back=null,arm=null
+const st=document.createElement('style')
+st.textContent='#mpd{position:fixed;inset:0;display:flex;align-items:flex-start;padding:4px 4px 4px 40px;z-index:30;pointer-events:none}#mgb{font-size:9px;font-weight:700;padding:0}#mpd textarea{height:60px;font:13px system-ui,sans-serif}#mpd .th{display:flex;justify-content:center;height:auto;padding:4px}#pr{position:absolute;inset:0;z-index:8;pointer-events:none}'
+document.head.appendChild(st)
+const pd=document.createElement('div'),pr=document.createElement('div'),mb=document.createElement('button')
+pd.id='mpd';pd.className='hide';pr.id='pr';mb.id='mgb';mb.className='ib';mb.textContent='Manga';mb.setAttribute('aria-label','Manga')
+pd.innerHTML='<div class="pn"><div class="ph"><h2>Manga</h2><button class="ib" aria-label="Tutup">'+ic('x')+'</button></div><div class="tabs"></div><div id="mgc" style="display:flex;flex-direction:column;gap:6px"></div></div>'
+document.body.appendChild(pd);$('#cw').appendChild(pr);$('#lb').after(mb)
+const tabs=pd.querySelector('.tabs'),box=pd.querySelector('#mgc')
+const close=()=>pd.classList.add('hide')
+const el=(tag,cls,text,p)=>{const e=document.createElement(tag);e.className=cls;e.textContent=text;(p||box).appendChild(e);return e}
+const group=(list,key,title)=>{
+if(title)el('p','',title)
+const g=el('div','lg','')
+list.forEach(v=>{const b=el('button','btn'+(M[key]===v?' on':''),v,g);b.onclick=()=>{M[key]=v;[...g.children].forEach(c=>c.classList.toggle('on',c===b))}})
+}
+const row=(label,key,max,fn)=>mkRow(box,label,max,()=>M[key],v=>{M[key]=v;fn&&fn()})
+const go=(label,fn)=>{el('button','btn pri',label).onclick=fn}
+const addLayer=(name,paint,at)=>{
+if(S.lay.length>=12){toast('Maksimal 12 layer');return}
+const y=mkLayer(++S.nid,name+' '+S.nid,false)
+paint(y.ctx)
+S.lay.splice(at===undefined?S.lay.length:at,0,y)
+relayer();hs(y.id)
+return y
+}
+const above=()=>S.lay.indexOf(S.cur)+1
+const clip=g=>{if(!S.sel)return;g.globalCompositeOperation='destination-in';g.drawImage(S.sel.cv,0,0);g.globalCompositeOperation='source-over'}
+const poly=(g,p)=>{g.beginPath();p.forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath()}
+const frames=(rows,W,H,m,gap)=>{
+const total=rows.reduce((a,r)=>a+r[0],0),iw=W-m*2,ih=H-m*2,out=[]
+let y=m
+rows.forEach((r,i)=>{
+const h=ih*r[0]/total,y0=y+(i?gap/2:0),y1=y+h-(i<rows.length-1?gap/2:0),cut=[[0,0],...r.slice(1),[1,1]]
+for(let j=0;j<cut.length-1;j++){
+const a=cut[j],b=cut[j+1],l=j?gap/2:0,e=j<cut.length-2?gap/2:0
+out.push([[m+iw*a[0]+l,y0],[m+iw*b[0]-e,y0],[m+iw*b[1]-e,y1],[m+iw*a[1]+l,y1]])
+}
+y+=h
+})
+return out
+}
+const addPanel=rows=>{
+const u=unit(),list=frames(rows,S.w,S.h,M.m*u,M.g*u)
+addLayer('Panel',g=>{
+g.fillStyle='#fff';g.fillRect(0,0,S.w,S.h)
+g.globalCompositeOperation='destination-out'
+list.forEach(p=>{poly(g,p);g.fill()})
+g.globalCompositeOperation='source-over';g.strokeStyle='#000';g.lineWidth=Math.max(1,M.b*u)
+list.forEach(p=>{poly(g,p);g.stroke()})
+})
+close()
+}
+const addText=()=>{
+const txt=M.text.replace(/\s+$/,''),plain=M.shape==='Polos'
+if(!txt&&plain)return toast('Isi teksnya dulu')
+const u=unit(),fs=Math.max(8,M.fs*u),lh=fs*1.2,font=FONT[M.font].replace('$',fs),lines=txt.split('\n'),probe=cnv(1,1).getContext('2d')
+probe.font=font
+const tw=M.v?lines.length*lh:Math.max(...lines.map(l=>probe.measureText(l).width)),th=M.v?Math.max(...lines.map(l=>[...l].length))*fs*1.05:lines.length*lh
+const square=M.shape==='Kotak',rx=plain?tw/2+fs:Math.max(square?tw/2+fs*.7:tw*.72+fs*.6,fs*2),ry=plain?th/2+fs:Math.max(square?th/2+fs*.6:th*.72+fs*.6,fs*1.5)
+const r=mid.getBoundingClientRect(),c=point({clientX:r.left+r.width/2,clientY:r.top+r.height/2},r),cx=clamp(c.x,0,S.w),cy=clamp(c.y,0,S.h),prev=S.cur
+const y=addLayer(plain?'Teks':'Balon',g=>{
+if(!plain){
+const parts=[],body=new Path2D()
+if(square)body.rect(cx-rx,cy-ry,rx*2,ry*2)
+else if(M.shape==='Teriak'){
+for(let i=0;i<40;i++){const a=i/40*6.2832,k=i%2?1.05:1.3+(i*7%5)*.06;body[i?'lineTo':'moveTo'](cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k)}
+body.closePath()
+}else body.ellipse(cx,cy,rx,ry,0,0,6.2832)
+parts.push(body)
+const dot=(x,z,d)=>{const p=new Path2D();p.arc(x,z,d,0,6.2832);parts.push(p)}
+if(M.shape==='Pikir')for(let i=0;i<16;i++){const a=i/16*6.2832;dot(cx+Math.cos(a)*rx*.92,cy+Math.sin(a)*ry*.92,Math.min(rx,ry)*.27)}
+if(M.tail!=='Tanpa'){
+const sx=M.tail.startsWith('Kiri')?-1:1,sy=M.tail.endsWith('atas')?-1:1
+if(M.shape==='Pikir'){dot(cx+sx*rx*.95,cy+sy*ry*1.35,fs*.45);dot(cx+sx*rx*1.15,cy+sy*ry*1.65,fs*.25)}
+else{
+const a=Math.atan2(sy,sx*.6),p=new Path2D()
+p.moveTo(cx+Math.cos(a-.25)*rx*.8,cy+Math.sin(a-.25)*ry*.8)
+p.lineTo(cx+sx*rx*1.05,cy+sy*ry*1.65)
+p.lineTo(cx+Math.cos(a+.25)*rx*.8,cy+Math.sin(a+.25)*ry*.8)
+p.closePath();parts.push(p)
+}
+}
+g.strokeStyle='#000';g.fillStyle='#fff';g.lineWidth=Math.max(2,u*6)
+if(M.shape==='Bisik')g.setLineDash([u*14,u*9])
+parts.forEach(p=>g.stroke(p));parts.forEach(p=>g.fill(p))
+g.setLineDash([])
+}
+g.font=font;g.textAlign='center';g.textBaseline='middle';g.fillStyle=S.color;g.strokeStyle='#fff';g.lineWidth=fs*.22;g.lineJoin='round'
+const put=(t,x,z)=>{if(M.out)g.strokeText(t,x,z);g.fillText(t,x,z)}
+lines.forEach((l,i)=>{
+if(!M.v)return put(l,cx,cy-th/2+lh*(i+.5))
+const ch=[...l]
+ch.forEach((t,j)=>put(t,cx+tw/2-lh*(i+.5),cy-ch.length*fs*.525+fs*1.05*(j+.5)))
+})
+})
+if(!y)return
+const x0=Math.max(0,Math.floor(cx-rx*1.7)),x1=Math.min(S.w,Math.ceil(cx+rx*1.7)),y0=Math.max(0,Math.floor(cy-ry*1.85)),y1=Math.min(S.h,Math.ceil(cy+ry*1.85)),m=new Uint8Array(S.w*S.h)
+for(let z=y0;z<y1;z++)m.fill(1,z*S.w+x0,z*S.w+x1)
+close();back=prev;S.cur=y;relayer();setSel(m);tfStart()
+}
+new MutationObserver(()=>{
+if(!back||!$('#tfbar').classList.contains('hide'))return
+const b=back;back=null;setSel(null)
+if(S.lay.includes(b)){S.cur=b;relayer()}
+}).observe($('#tfbar'),{attributes:true})
+const addLines=(type,c)=>{
+const u=unit(),R=Math.hypot(S.w,S.h),n=Math.max(8,M.n*3),hole=M.hole/100*Math.min(S.w,S.h)*.6,rnd=Math.random
+addLayer('Garis',g=>{
+g.fillStyle=S.color
+if(type==='Ledakan'){
+g.fillRect(0,0,S.w,S.h);g.globalCompositeOperation='destination-out'
+const p=[]
+for(let i=0;i<n*2;i++){const a=i/n*Math.PI,k=Math.max(8,hole)*(i%2?1.35+rnd()*.8:.9+rnd()*.2);p.push([c.x+Math.cos(a)*k,c.y+Math.sin(a)*k])}
+poly(g,p);g.fill();g.globalCompositeOperation='source-over'
+}else for(let i=0;i<n;i++){
+const w=M.th*u*.14*(.3+rnd())
+if(type==='Fokus'){
+const a=(i+rnd())/n*6.2832,x=Math.cos(a),z=Math.sin(a),k=hole*(.8+rnd()*.7)
+poly(g,[[c.x+x*k,c.y+z*k],[c.x+x*R-z*w,c.y+z*R+x*w],[c.x+x*R+z*w,c.y+z*R-x*w]])
+}else{
+const x=Math.cos(rad(M.ang)),z=Math.sin(rad(M.ang)),o=((i+rnd())/n-.5)*R,len=R*(.2+rnd()*.6),s=(rnd()-.5)*R-len/2,at=(d,q)=>[S.w/2+x*d-z*(o+q),S.h/2+z*d+x*(o+q)]
+poly(g,[at(s,0),at(s+len*.6,w*.5),at(s+len,0),at(s+len*.6,-w*.5)])
+}
+g.fill()
+}
+clip(g)
+},above())
+}
+const lines=type=>{
+close()
+if(type==='Cepat')return addLines(type)
+arm=p=>addLines(type,p)
+toast('Ketuk titik pusat')
+}
+$('#studio').addEventListener('pointerdown',e=>{
+if(!arm||!e.target.closest('#cw'))return
+e.stopPropagation();e.preventDefault()
+const f=arm;arm=null;f(point(e,mid.getBoundingClientRect()))
+},true)
+const addTone=type=>{
+let x0=0,y0=0,x1=S.w,y1=S.h
+if(S.sel){
+x0=S.w;y0=S.h;x1=y1=0
+S.sel.d.forEach((v,p)=>{if(!v)return;const x=p%S.w,y=p/S.w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y})
+}
+const w=x1-x0,h=y1-y0,cx=x0+w/2,cy=y0+h/2,R=Math.hypot(w,h)/2,s=Math.max(4,M.ts*unit()),d=Math.max(.05,M.td/100),ca=Math.cos(rad(M.ta)),sa=Math.sin(rad(M.ta)),gx=Math.cos(rad(M.dir)),gy=Math.sin(rad(M.dir)),ext=Math.abs(w*gx)+Math.abs(h*gy)||1
+const at=(a,b)=>[cx+a*ca-b*sa,cy+a*sa+b*ca]
+const fade=(x,y)=>type==='Garis'?1:clamp(.5-((x-cx)*gx+(y-cy)*gy)/ext,0,1)
+addLayer('Tone',g=>{
+g.fillStyle=S.color
+for(let b=-R;b<=R;b+=s){
+if(type==='Titik gradasi'){
+g.beginPath()
+for(let a=-R;a<=R;a+=s){const[x,y]=at(a,b),r=s*Math.sqrt(d*fade(x,y)/Math.PI);if(r>.3){g.moveTo(x+r,y);g.arc(x,y,r,0,6.2832)}}
+}else{
+const top=[],low=[]
+for(let a=-R;a<R+s;a+=s){const k=s*d*fade(...at(a,b))/2;top.push(at(a,b-k));low.push(at(a,b+k))}
+poly(g,top.concat(low.reverse()))
+}
+g.fill()
+}
+clip(g)
+},above())
+close()
+}
+const ruler=()=>{
+pr.style.background=M.on?'repeating-linear-gradient('+(M.ra+180)+'deg,#4595e466 0 1px,transparent 1px 32px)':''
+mb.classList.toggle('ron',M.on)
+}
+const P0=Stroker.prototype,b0=P0.begin,m0=P0.move
+P0.begin=function(p,x,y){
+if(this===S.loc&&!this.rp)this.an=M.on?[x,y]:null
+return b0.call(this,p,x,y)
+}
+P0.move=function(x,y){
+if(this===S.loc&&!this.rp&&this.an){
+const c=Math.cos(rad(M.ra)),s=Math.sin(rad(M.ra)),[ax,ay]=this.an,d=(x-ax)*c+(y-ay)*s
+x=ax+c*d;y=ay+s*d
+}
+return m0.call(this,x,y)
+}
+const PAGES=[['Panel',()=>{
+const g=el('div','lg','')
+LAY.forEach((rows,i)=>{
+const b=el('button','btn th','',g),c=cnv(42,56),x=c.getContext('2d')
+b.setAttribute('aria-label','Susunan panel '+(i+1))
+x.strokeStyle=getComputedStyle(pd.querySelector('h2')).color;x.lineWidth=1.5
+frames(rows,42,56,2,3).forEach(p=>{poly(x,p);x.stroke()})
+b.appendChild(c);b.onclick=()=>addPanel(rows)
+})
+row('Tepi','m',100);row('Sela','g',60);row('Garis','b',30)
+}],['Teks',()=>{
+const t=el('textarea','','')
+t.placeholder='Tulis dialog';t.value=M.text;t.oninput=()=>M.text=t.value
+group(['Polos','Oval','Kotak','Teriak','Pikir','Bisik'],'shape','Balon')
+group(['Tanpa','Kiri bawah','Kanan bawah','Kiri atas','Kanan atas'],'tail','Ekor')
+group(Object.keys(FONT),'font','Huruf')
+const g=el('div','lg','')
+;[['Tegak','v'],['Tepi putih','out']].forEach(([l,k])=>{const b=el('button','btn'+(M[k]?' on':''),l,g);b.onclick=()=>b.classList.toggle('on',M[k]=!M[k])})
+row('Ukuran','fs',100)
+go('Pasang',addText)
+}],['Garis',()=>{
+row('Jumlah','n',100);row('Tebal','th',100);row('Ruang','hole',100);row('Arah','ang',180)
+const g=el('div','lg','')
+;['Fokus','Cepat','Ledakan'].forEach(k=>{el('button','btn',k,g).onclick=()=>lines(k)})
+}],['Tone',()=>{
+el('p','',S.sel?'Mengisi area seleksi':'Mengisi seluruh kanvas')
+row('Jarak','ts',40);row('Pekat','td',100);row('Sudut','ta',180);row('Gradasi','dir',360)
+const g=el('div','lg','')
+;['Titik gradasi','Garis','Garis gradasi'].forEach(k=>{el('button','btn',k,g).onclick=()=>addTone(k)})
+}],['Penggaris',()=>{
+el('p','','Goresan dikunci sejajar sudut ini')
+row('Sudut','ra',180,ruler)
+const b=el('button','btn'+(M.on?'':' pri'),M.on?'Matikan':'Nyalakan')
+b.onclick=()=>{M.on=!M.on;ruler();close()}
+}]]
+const draw=()=>{
+box.replaceChildren()
+;[...tabs.children].forEach((b,i)=>b.classList.toggle('on',i===M.tab))
+PAGES[M.tab][1]()
+}
+PAGES.forEach(([name],i)=>{el('button','',name,tabs).onclick=()=>{M.tab=i;draw()}})
+mb.onclick=()=>{arm=null;pd.classList.remove('hide');draw()}
+pd.onclick=e=>{if(e.target===pd||e.target.closest('.ph .ib'))close()}
 })()
 </script>
 <script>
